@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using EventEase.Data;
 using EventEase.Models;
@@ -19,42 +14,19 @@ namespace EventEase.Controllers
             _context = context;
         }
 
-        // GET: Venues
         public async Task<IActionResult> Index()
         {
             return View(await _context.Venues.ToListAsync());
         }
 
-        // GET: Venues/Details/5
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var venue = await _context.Venues
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (venue == null)
-            {
-                return NotFound();
-            }
-
-            return View(venue);
-        }
-
-        // GET: Venues/Create
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST: Venues/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,Location,Capacity,ImageUrl")] Venue venue)
+        public async Task<IActionResult> Create([Bind("Name,Location,Capacity,ImageUrl")] Venue venue)
         {
             if (ModelState.IsValid)
             {
@@ -65,33 +37,21 @@ namespace EventEase.Controllers
             return View(venue);
         }
 
-        // GET: Venues/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
             var venue = await _context.Venues.FindAsync(id);
-            if (venue == null)
-            {
-                return NotFound();
-            }
+            if (venue == null) return NotFound();
+
             return View(venue);
         }
 
-        // POST: Venues/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Location,Capacity,ImageUrl")] Venue venue)
         {
-            if (id != venue.Id)
-            {
-                return NotFound();
-            }
+            if (id != venue.Id) return NotFound();
 
             if (ModelState.IsValid)
             {
@@ -102,39 +62,31 @@ namespace EventEase.Controllers
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!VenueExists(venue.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    if (!VenueExists(venue.Id)) return NotFound();
+                    throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
             return View(venue);
         }
 
-        // GET: Venues/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
-            {
-                return NotFound();
-            }
+            if (id == null) return NotFound();
 
-            var venue = await _context.Venues
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (venue == null)
+            var venue = await _context.Venues.FirstOrDefaultAsync(m => m.Id == id);
+            if (venue == null) return NotFound();
+
+            var hasBookings = await _context.Bookings.AnyAsync(b => b.VenueId == id);
+            if (hasBookings)
             {
-                return NotFound();
+                TempData["ErrorMessage"] = "Cannot delete this venue because it has existing bookings!";
+                return RedirectToAction(nameof(Index));
             }
 
             return View(venue);
         }
 
-        // POST: Venues/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -143,9 +95,8 @@ namespace EventEase.Controllers
             if (venue != null)
             {
                 _context.Venues.Remove(venue);
+                await _context.SaveChangesAsync();
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 

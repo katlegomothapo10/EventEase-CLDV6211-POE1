@@ -35,7 +35,8 @@ namespace EventEase.Migrations
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Location = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Capacity = table.Column<int>(type: "int", nullable: false),
-                    ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ImageFileName = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -75,10 +76,9 @@ namespace EventEase.Migrations
                 column: "EventId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Bookings_VenueId_BookingDate",
+                name: "IX_Bookings_VenueId",
                 table: "Bookings",
-                columns: new[] { "VenueId", "BookingDate" },
-                unique: true);
+                column: "VenueId");
         }
 
         /// <inheritdoc />

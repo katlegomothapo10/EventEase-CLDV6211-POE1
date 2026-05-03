@@ -10,19 +10,25 @@ namespace EventEase.Data
         {
         }
 
-        // CHANGE THESE TO PLURAL (add 's' to match controller expectations)
-        public DbSet<Venue> Venues { get; set; } = default!;    // Was 'Venue'
-        public DbSet<Event> Events { get; set; } = default!;    // Was 'Event'  
-        public DbSet<Booking> Bookings { get; set; } = default!; // Was 'Booking'
+        // Use PLURAL names for all DbSets
+        public DbSet<Venue> Venues { get; set; } = default!;
+        public DbSet<Event> Events { get; set; } = default!;
+        public DbSet<Booking> Bookings { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // Optional: Prevent double bookings
+            // Configure relationships
             modelBuilder.Entity<Booking>()
-                .HasIndex(b => new { b.VenueId, b.BookingDate })
-                .IsUnique();
+                .HasOne(b => b.Venue)
+                .WithMany()
+                .HasForeignKey(b => b.VenueId);
+
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Event)
+                .WithMany()
+                .HasForeignKey(b => b.EventId);
         }
     }
 }

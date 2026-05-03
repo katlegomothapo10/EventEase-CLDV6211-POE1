@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventEase.Models
 {
@@ -11,9 +12,19 @@ namespace EventEase.Models
 
         public string Location { get; set; } = string.Empty;
 
+        [Range(1, 10000)]
         public int Capacity { get; set; }
 
-        [Display(Name = "Image URL")]
-        public string ImageUrl { get; set; } = string.Empty;
+        // This stores the blob image filename
+        public string? ImageFileName { get; set; }
+
+        // This is for the file upload in the form
+        [NotMapped]
+        [Display(Name = "Venue Image")]
+        public IFormFile? ImageFile { get; set; }
+
+        // Helper to get the full image URL
+        [NotMapped]
+        public string? ImageUrl { get; set; }
     }
 }

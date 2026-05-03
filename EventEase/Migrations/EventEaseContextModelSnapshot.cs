@@ -43,8 +43,7 @@ namespace EventEase.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.HasIndex("VenueId", "BookingDate")
-                        .IsUnique();
+                    b.HasIndex("VenueId");
 
                     b.ToTable("Bookings");
                 });
@@ -84,8 +83,10 @@ namespace EventEase.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("int");
 
+                    b.Property<string>("ImageFileName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Location")

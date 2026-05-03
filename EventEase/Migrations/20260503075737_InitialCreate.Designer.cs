@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventEase.Migrations
 {
     [DbContext(typeof(EventEaseContext))]
-    [Migration("20260227133001_InitialCreate")]
+    [Migration("20260503075737_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -46,8 +46,7 @@ namespace EventEase.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.HasIndex("VenueId", "BookingDate")
-                        .IsUnique();
+                    b.HasIndex("VenueId");
 
                     b.ToTable("Bookings");
                 });
@@ -87,8 +86,10 @@ namespace EventEase.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("int");
 
+                    b.Property<string>("ImageFileName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Location")

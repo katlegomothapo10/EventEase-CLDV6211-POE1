@@ -1,18 +1,21 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using EventEase.Data;  // This is where EventEaseContext lives
+using EventEase.Data;
+using EventEase.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add services to the container
 builder.Services.AddControllersWithViews();
 
-// USE EVENTEASECONTEXT (not ApplicationDbContext)
+// Database connection
 builder.Services.AddDbContext<EventEaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Add Blob Storage Service
+builder.Services.AddSingleton<IBlobStorageService, BlobStorageService>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -28,11 +31,11 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Optional: Auto-create database on startup
+// Create database if it doesn't exist
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<EventEaseContext>();
-    dbContext.Database.EnsureCreated();  // Creates database if it doesn't exist
+    dbContext.Database.EnsureCreated();
 }
 
 app.Run();

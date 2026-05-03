@@ -12,7 +12,6 @@ namespace EventEase.Models
         [DataType(DataType.Date)]
         public DateTime BookingDate { get; set; } = DateTime.Now;
 
-        // Foreign Keys
         public int VenueId { get; set; }
         public int EventId { get; set; }
 
